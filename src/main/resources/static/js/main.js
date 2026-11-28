@@ -250,3 +250,48 @@ function copyPostLink(path, btn) {
     label.textContent = originalText;
   }, 2000);
 }
+
+// Раскрытие / скрытие блока создания опроса в модалке поста
+function togglePollSection() {
+  const box = document.getElementById('pollCreatorBox');
+  const btn = document.getElementById('togglePollBtn');
+  if (!box || !btn) return;
+
+  const isHidden = box.style.display === 'none';
+  box.style.display = isHidden ? 'block' : 'none';
+  btn.textContent = isHidden ? '− Убрать опрос' : '+ Прикрепить опрос';
+
+  box.querySelectorAll('input').forEach((input) => {
+    input.disabled = !isHidden;
+    if (!isHidden && input.type !== 'checkbox') {
+      input.value = '';
+    }
+    if (!isHidden && input.type === 'checkbox') {
+      input.checked = false;
+    }
+  });
+}
+
+// Добавление нового варианта ответа в опрос (максимум 10)
+function addPollOption() {
+  const list = document.getElementById('pollOptionsList');
+  if (!list) return;
+
+  const count = list.children.length;
+  if (count >= 10) return;
+
+  const row = document.createElement('div');
+  row.className = 'poll-option-row';
+  row.innerHTML = `
+    <input type="text" name="pollOptions" class="form-input" placeholder="Вариант ${count + 1}" required>
+    <button type="button" class="btn-remove-option" onclick="removePollOption(this)" title="Удалить вариант">✕</button>
+  `;
+  list.appendChild(row);
+}
+
+// Удаление варианта ответа
+function removePollOption(btn) {
+  const list = document.getElementById('pollOptionsList');
+  if (!list || list.children.length <= 2) return;
+  btn.parentElement.remove();
+}

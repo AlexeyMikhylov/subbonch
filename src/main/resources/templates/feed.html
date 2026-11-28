@@ -92,13 +92,16 @@
                     th:classappend="${v.selectedByCurrentUser} ? 'selected'">
               <div class="poll-bar" th:style="'width: ' + (${totalVotes > 0 ? (v.total * 100 / totalVotes) : 0}) + '%;'"></div>
               <span class="poll-label" th:text="${v.vote}">Вариант ответа</span>
-              <span class="poll-votes" th:text="${v.total + ' голосов'}">0 голосов</span>
+              <span class="poll-votes"
+                th:with="n=${v.total}, m10=${n % 10}, m100=${n % 100}"
+                th:text="${n + (m10 == 1 and m100 != 11 ? ' голос' : (m10 >= 2 and m10 <= 4 and (m100 < 10 or m100 >= 20) ? ' голоса' : ' голосов'))}">0 голосов</span>
             </button>
-
             <div class="poll-total">
               <span th:if="${post.poll.closed}">Опрос завершён · </span>
-              <span th:text="'Всего ' + ${totalVotes} + ' голосов'">Всего 0 голосов</span>
+              <span th:with="m10=${totalVotes % 10}, m100=${totalVotes % 100}"
+                    th:text="'Всего ' + ${totalVotes} + ${m10 == 1 and m100 != 11 ? ' голос' : (m10 >= 2 and m10 <= 4 and (m100 < 10 or m100 >= 20) ? ' голоса' : ' голосов')}">Всего 0 голосов</span>
             </div>
+
           </th:block>
         </form>
         <div class="post-actions">
@@ -106,7 +109,8 @@
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
             </svg>
-            <span th:text="${(post.comments != null ? post.comments.size() : 0) + ' комментариев'}">0 комментариев</span>
+            <span th:with="n=${post.commentsCount != null ? post.commentsCount : 0}, m10=${n % 10}, m100=${n % 100}"
+              th:text="${n + (m10 == 1 and m100 != 11 ? ' комментарий' : (m10 >= 2 and m10 <= 4 and (m100 < 10 or m100 >= 20) ? ' комментария' : ' комментариев'))}">0 комментариев</span>
           </a>
           <button type="button" class="post-action-btn" th:attr="onclick=|copyPostLink('/posts/${post.postId}', this)|">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
