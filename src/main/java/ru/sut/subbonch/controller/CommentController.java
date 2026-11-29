@@ -56,11 +56,11 @@ public class CommentController {
         try {
             Integer clubId = commentService.createComment(id, comment, parentId);
             redirectAttributes.addFlashAttribute("successMessage", "Комментарий добавлен.");
-            return "redirect:" + resolveSuccessRedirect(returnUrl, clubId);
+            return "redirect:" + withCommentsAnchor(resolveSuccessRedirect(returnUrl, clubId));
         } catch (ResponseStatusException ex) {
             redirectAttributes.addFlashAttribute("errorMessage",
                     ex.getReason() == null ? "Не удалось добавить комментарий" : ex.getReason());
-            return "redirect:" + resolveErrorRedirect(id, returnUrl, request);
+            return "redirect:" + withCommentsAnchor(resolveErrorRedirect(id, returnUrl, request));
         }
     }
 
@@ -89,6 +89,17 @@ public class CommentController {
             }
         }
         return "/feed";
+    }
+
+    private String withCommentsAnchor(String target) {
+        if (target == null || target.isBlank()) {
+            return "/feed";
+        }
+        int hashIndex = target.indexOf('#');
+        if (hashIndex >= 0) {
+            return target;
+        }
+        return target + "#comments";
     }
 
     private boolean isSafeLocalPath(String url) {
