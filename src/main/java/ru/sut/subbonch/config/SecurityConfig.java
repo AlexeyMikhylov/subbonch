@@ -12,6 +12,7 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.session.HttpSessionEventPublisher;
+import ru.sut.subbonch.security.BlockedSessionExpiredStrategy;
 import ru.sut.subbonch.security.LoginFailureHandler;
 
 /**
@@ -33,7 +34,8 @@ public class SecurityConfig {
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http,
                                                    LoginFailureHandler loginFailureHandler,
-                                                   SessionRegistry sessionRegistry) throws Exception {
+                                                   SessionRegistry sessionRegistry,
+                                                   BlockedSessionExpiredStrategy blockedSessionExpiredStrategy) throws Exception {
         http
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(PUBLIC_PATHS).permitAll()
@@ -57,7 +59,8 @@ public class SecurityConfig {
                 .sessionManagement(session -> session
                         .sessionFixation(fixation -> fixation.changeSessionId())
                         .maximumSessions(-1)
-                        .sessionRegistry(sessionRegistry));
+                        .sessionRegistry(sessionRegistry)
+                        .expiredSessionStrategy(blockedSessionExpiredStrategy));
         return http.build();
     }
 

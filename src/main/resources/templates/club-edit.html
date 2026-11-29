@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Редактирование клуба — SubBonch</title>
+  <link rel="icon" type="image/svg+xml" th:href="@{/images/icon_light.svg}">
+  <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+  <header th:replace="~{fragments/layout :: header}"></header>
+  <aside th:replace="~{fragments/layout :: sidebar('clubs')}"></aside>
+  <main class="content-area">
+    <div class="profile-card" th:if="${clubForm != null}">
+      <div class="profile-cover"></div>
+      <div class="profile-body">
+        <div class="profile-avatar-edit">
+          <div class="profile-avatar-placeholder"
+               id="avatarPreviewFallback"
+               th:text="${clubForm.club != null and !clubForm.club.isEmpty() ? #strings.toUpperCase(#strings.substring(clubForm.club, 0, 1)) : 'К'}">К</div>
+          <img src="" alt="Аватар клуба" class="profile-avatar-img" id="avatarPreviewImg" style="display: none;">
+        </div>
+        <div class="profile-edit-header">
+          <h1 class="profile-edit-title">Редактирование клуба</h1>
+          <p class="profile-edit-subtitle">Измените название, описание или обложку вашего сообщества</p>
+        </div>
+        <div class="alert-banner error" th:if="${errorMessage != null}" th:text="${errorMessage}">
+          Проверьте правильность заполнения полей.
+        </div>
+        <form th:action="@{/clubs/{id}/edit(id=${clubId})}" th:object="${clubForm}" method="POST" class="edit-form">
+          <div class="form-group">
+            <label class="form-label-custom" for="clubNameEdit">Название клуба</label>
+            <input
+              type="text"
+              id="clubNameEdit"
+              th:field="*{club}"
+              class="form-input"
+              placeholder="Введите название клуба"
+              oninput="previewAvatarLetter(this.value)"
+              required
+            >
+          </div>
+          <div class="form-group">
+            <label class="form-label-custom" for="clubPictureUrl">Ссылка на аватар / обложку клуба</label>
+            <input
+              type="url"
+              id="clubPictureUrl"
+              th:field="*{pictureUrl}"
+              class="form-input"
+              placeholder="https://example.com"
+              oninput="previewAvatarUrl(this.value)"
+            >
+          </div>
+          <div class="form-group">
+            <label class="form-label-custom" for="clubAbout">Описание клуба</label>
+            <textarea
+              id="clubAbout"
+              th:field="*{about}"
+              class="form-textarea"
+              rows="4"
+              placeholder="Расскажите, чем занимается клуб..."
+            ></textarea>
+          </div>
+          <div class="edit-form-footer">
+            <a th:href="@{/clubs/{id}(id=${clubId})}" class="btn-secondary btn-link-reset">Отмена</a>
+            <button type="submit" class="btn-submit-modal">Сохранить изменения</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </main>
+  <div th:replace="~{fragments/layout :: createClubModal}"></div>
+  <script th:src="@{/js/main.js}"></script>
+</body>
+</html>

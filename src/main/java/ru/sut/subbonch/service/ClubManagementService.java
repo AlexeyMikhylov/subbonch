@@ -182,6 +182,7 @@ public class ClubManagementService {
                 user.getFirstName(),
                 user.getLastName(),
                 user.getEmail(),
+                user.getProfilePictureUrl(),
                 member.getUserRole(),
                 member.getJoinedAt()
         );

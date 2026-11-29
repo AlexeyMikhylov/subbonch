@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Панель администратора — SubBonch</title>
+  <link rel="icon" type="image/svg+xml" th:href="@{/images/icon_light.svg}">
+  <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+  <header th:replace="~{fragments/layout :: header}"></header>
+  <aside th:replace="~{fragments/layout :: sidebar('admin')}"></aside>
+  <main class="content-area">
+    <div class="feed-container">
+      <div class="alert-banner success" th:if="${successMessage != null}" th:text="${successMessage}"></div>
+      <div class="alert-banner error" th:if="${errorMessage != null}" th:text="${errorMessage}"></div>
+      <section class="catalog-header-card">
+        <div class="catalog-title-row" style="margin-bottom: 0;">
+          <h1 class="catalog-title">Заявки на создание клубов</h1>
+          <span class="catalog-count" th:text="${(applications != null ? applications.size() : 0) + ' ожидают'}">0 ожидают</span>
+        </div>
+      </section>
+      <div class="empty-state-card" th:if="${applications == null or applications.isEmpty()}">
+        <h3>Новых заявок пока нет</h3>
+        <p>Все заявки на создание клубов рассмотрены.</p>
+      </div>
+      <div class="applications-list" th:if="${applications != null and !applications.isEmpty()}">
+        <article class="application-card" th:each="app : ${applications}">
+          <div class="application-header">
+            <div class="application-club-main">
+              <div class="club-avatar-placeholder"
+                   th:text="${app.clubName != null and !app.clubName.isEmpty() ? #strings.toUpperCase(#strings.substring(app.clubName, 0, 1)) : 'К'}">К</div>
+              <div>
+                <h2 class="application-club-name" th:text="${app.clubName}">Название клуба</h2>
+                <span class="application-id" th:text="'Заявка #' + ${app.applicationId}">Заявка #1</span>
+              </div>
+            </div>
+            <span class="status-badge pending">На рассмотрении</span>
+          </div>
+
+          <div class="application-section">
+            <span class="application-label">Описание клуба</span>
+            <p class="application-text" th:text="${app.appDescription}">Описание клуба</p>
+          </div>
+
+          <div class="application-section">
+            <span class="application-label">Обоснование создания</span>
+            <p class="application-text" th:text="${app.reason}">Обоснование создания</p>
+          </div>
+
+          <div class="application-footer">
+            <form th:action="@{/admin/applications/{id}/approve(id=${app.applicationId})}"
+                  method="POST"
+                  style="margin: 0;"
+                  onsubmit="return confirm('Одобрить заявку и создать клуб?')">
+              <button type="submit" class="btn-submit-modal">Одобрить и создать клуб</button>
+            </form>
+          </div>
+        </article>
+      </div>
+
+      <section class="catalog-header-card" style="margin-top: 24px;">
+        <div class="catalog-title-row" style="margin-bottom: 0;">
+          <h1 class="catalog-title">Пользователи</h1>
+          <span class="catalog-count" th:text="${(users != null ? users.size() : 0) + ' всего'}">0 всего</span>
+        </div>
+      </section>
+
+      <div class="empty-state-card" th:if="${users == null or users.isEmpty()}">
+        <h3>Пользователей не найдено</h3>
+      </div>
+
+      <div class="applications-list" th:if="${users != null and !users.isEmpty()}">
+        <article class="application-card" th:each="u : ${users}">
+          <div class="application-header">
+            <div class="application-club-main">
+              <div class="club-avatar-placeholder"
+                   th:text="${u.firstName != null and !u.firstName.isEmpty() ? #strings.toUpperCase(#strings.substring(u.firstName, 0, 1)) : '?'}">U</div>
+              <div>
+                <h2 class="application-club-name"
+                    th:text="${(u.firstName != null ? u.firstName : '') + ' ' + (u.lastName != null ? u.lastName : '')}">Имя Фамилия</h2>
+                <span class="application-id" th:text="${u.email}">email</span>
+              </div>
+            </div>
+            <span class="status-badge pending" th:if="${u.isBlocked}">Заблокирован</span>
+            <span class="status-badge" th:unless="${u.isBlocked}"
+                  style="background:#e8f5e9;color:#2e7d32;">Активен</span>
+          </div>
+
+          <div class="application-section" th:if="${u.isBlocked and u.blockReason != null and !u.blockReason.isEmpty()}">
+            <span class="application-label">Причина блокировки</span>
+            <p class="application-text" th:text="${u.blockReason}">Причина</p>
+          </div>
+
+          <div class="application-footer" th:if="${currentUser == null or u.userId != currentUser.userId}">
+            <form th:if="${!u.isBlocked}"
+                  th:action="@{/admin/users/{id}/block(id=${u.userId})}"
+                  method="POST"
+                  style="margin:0; display:flex; gap:8px; align-items:center; width:100%; flex-wrap:wrap;">
+              <input type="text" name="blockReason" class="form-input" placeholder="Причина блокировки" required
+                     maxlength="255" style="flex:1; min-width:220px;">
+              <button type="submit" class="btn-secondary"
+                      onclick="return confirm('Заблокировать пользователя?')">Заблокировать</button>
+            </form>
+            <form th:if="${u.isBlocked}"
+                  th:action="@{/admin/users/{id}/unblock(id=${u.userId})}"
+                  method="POST"
+                  style="margin:0;"
+                  onsubmit="return confirm('Разблокировать пользователя?')">
+              <button type="submit" class="btn-submit-modal">Разблокировать</button>
+            </form>
+          </div>
+          <div class="application-section" th:if="${currentUser != null and u.userId == currentUser.userId}">
+            <p class="application-text" style="color:#757575;">Это ваш аккаунт.</p>
+          </div>
+        </article>
+      </div>
+
+    </div>
+  </main>
+  <div th:replace="~{fragments/layout :: createClubModal}"></div>
+  <script th:src="@{/js/main.js}"></script>
+</body>
+</html>
