@@ -14,12 +14,13 @@
     <div class="feed-container">
       <div class="alert-banner success" th:if="${successMessage != null}" th:text="${successMessage}"></div>
       <div class="alert-banner error" th:if="${errorMessage != null}" th:text="${errorMessage}"></div>
-      <a th:href="@{/clubs/{id}(id=${post.clubId})}" class="back-link">
+      <a th:href="@{/clubs/{id}(id=${post.clubId})}" class="back-link"
+         onclick="smartBack(event, this.href)">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
           <line x1="19" y1="12" x2="5" y2="12"/>
           <polyline points="12 19 5 12 12 5"/>
         </svg>
-        <span>Назад в клуб</span>
+        <span>Назад</span>
       </a>
       <article class="post-card">
         <div class="post-header">
@@ -112,7 +113,7 @@
           </button>
         </div>
       </article>
-      <section class="comments-card">
+      <section class="comments-card" id="comments">
         <h2 class="comments-title">Комментарии <span th:text="${post.commentsCount != null ? post.commentsCount : 0}">0</span></h2>
         <form th:if="${currentUser != null}"
               th:action="@{/posts/{id}/comments(id=${post.postId})}"

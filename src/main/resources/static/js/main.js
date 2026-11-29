@@ -199,7 +199,36 @@ document.addEventListener('keydown', (event) => {
   }
 });
 
+document.addEventListener('submit', (event) => {
+  const form = event.target;
+  if (!(form instanceof HTMLFormElement)) return;
+  const action = form.getAttribute('action') || '';
+  if (action.includes('/comments')) {
+    sessionStorage.setItem('preserveScrollY', String(window.scrollY));
+  }
+});
+
 document.addEventListener('DOMContentLoaded', () => {
+  const savedScrollY = sessionStorage.getItem('preserveScrollY');
+  if (savedScrollY !== null) {
+    sessionStorage.removeItem('preserveScrollY');
+    const y = parseInt(savedScrollY, 10);
+    if (!Number.isNaN(y)) {
+      window.scrollTo(0, y);
+      window.addEventListener('load', () => window.scrollTo(0, y), { once: true });
+    }
+  }
+
+  const currentPath = window.location.pathname;
+  if (!['/login', '/register'].includes(currentPath)) {
+    const currentUrl = window.location.pathname + window.location.search;
+    const last = sessionStorage.getItem('lastNonAuthUrl');
+    if (last && last !== currentUrl) {
+      sessionStorage.setItem('backTargetUrl', last);
+    }
+    sessionStorage.setItem('lastNonAuthUrl', currentUrl);
+  }
+
   // Скрытие клубов сверх первых 5 в боковом меню
   const clubsList = document.getElementById('clubsList');
   const showMoreBtn = document.getElementById('showMoreBtn');
@@ -237,6 +266,33 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 // Копирование ссылки на пост по кнопке "Поделиться"
+function smartBack(event, fallbackUrl) {
+  const backTarget = sessionStorage.getItem('backTargetUrl');
+  if (backTarget) {
+    try {
+      const target = new URL(backTarget, window.location.origin);
+      if (target.origin === window.location.origin
+          && !['/login', '/register'].includes(target.pathname)
+          && target.pathname + target.search !== window.location.pathname + window.location.search) {
+        event.preventDefault();
+        window.location.href = target.pathname + target.search + target.hash;
+        return;
+      }
+    } catch (_) {}
+  }
+  if (document.referrer) {
+    try {
+      const ref = new URL(document.referrer);
+      if (ref.origin === window.location.origin && !['/login', '/register'].includes(ref.pathname)) {
+        event.preventDefault();
+        history.back();
+        return;
+      }
+    } catch (_) {}
+  }
+  // fallback: let the href navigate
+}
+
 function copyPostLink(path, btn) {
   const fullUrl = window.location.origin + path;
   if (navigator.clipboard) {

@@ -1,5 +1,6 @@
 package ru.sut.subbonch.controller;
 
+import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -42,12 +43,24 @@ public class HomeController {
     }
 
     @GetMapping("/login")
-    public String login() {
+    public String login(HttpServletResponse response) {
+        if (isAuthenticated()) {
+            return "redirect:/";
+        }
+        response.setHeader("Cache-Control", "no-store, no-cache, must-revalidate, max-age=0");
+        response.setHeader("Pragma", "no-cache");
+        response.setHeader("Expires", "0");
         return "login";
     }
 
     @GetMapping("/register")
-    public String register() {
+    public String register(HttpServletResponse response) {
+        if (isAuthenticated()) {
+            return "redirect:/";
+        }
+        response.setHeader("Cache-Control", "no-store, no-cache, must-revalidate, max-age=0");
+        response.setHeader("Pragma", "no-cache");
+        response.setHeader("Expires", "0");
         return "register";
     }
 
