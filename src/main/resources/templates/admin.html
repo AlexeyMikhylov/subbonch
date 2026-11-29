@@ -59,6 +59,63 @@
         </article>
       </div>
 
+      <section class="catalog-header-card" style="margin-top: 24px;">
+        <div class="catalog-title-row" style="margin-bottom: 0;">
+          <h1 class="catalog-title">Пользователи</h1>
+          <span class="catalog-count" th:text="${(users != null ? users.size() : 0) + ' всего'}">0 всего</span>
+        </div>
+      </section>
+
+      <div class="empty-state-card" th:if="${users == null or users.isEmpty()}">
+        <h3>Пользователей не найдено</h3>
+      </div>
+
+      <div class="applications-list" th:if="${users != null and !users.isEmpty()}">
+        <article class="application-card" th:each="u : ${users}">
+          <div class="application-header">
+            <div class="application-club-main">
+              <div class="club-avatar-placeholder"
+                   th:text="${u.firstName != null and !u.firstName.isEmpty() ? #strings.toUpperCase(#strings.substring(u.firstName, 0, 1)) : '?'}">U</div>
+              <div>
+                <h2 class="application-club-name"
+                    th:text="${(u.firstName != null ? u.firstName : '') + ' ' + (u.lastName != null ? u.lastName : '')}">Имя Фамилия</h2>
+                <span class="application-id" th:text="${u.email}">email</span>
+              </div>
+            </div>
+            <span class="status-badge pending" th:if="${u.isBlocked}">Заблокирован</span>
+            <span class="status-badge" th:unless="${u.isBlocked}"
+                  style="background:#e8f5e9;color:#2e7d32;">Активен</span>
+          </div>
+
+          <div class="application-section" th:if="${u.isBlocked and u.blockReason != null and !u.blockReason.isEmpty()}">
+            <span class="application-label">Причина блокировки</span>
+            <p class="application-text" th:text="${u.blockReason}">Причина</p>
+          </div>
+
+          <div class="application-footer" th:if="${currentUser == null or u.userId != currentUser.userId}">
+            <form th:if="${!u.isBlocked}"
+                  th:action="@{/admin/users/{id}/block(id=${u.userId})}"
+                  method="POST"
+                  style="margin:0; display:flex; gap:8px; align-items:center; width:100%; flex-wrap:wrap;">
+              <input type="text" name="blockReason" class="form-input" placeholder="Причина блокировки" required
+                     maxlength="255" style="flex:1; min-width:220px;">
+              <button type="submit" class="btn-secondary"
+                      onclick="return confirm('Заблокировать пользователя?')">Заблокировать</button>
+            </form>
+            <form th:if="${u.isBlocked}"
+                  th:action="@{/admin/users/{id}/unblock(id=${u.userId})}"
+                  method="POST"
+                  style="margin:0;"
+                  onsubmit="return confirm('Разблокировать пользователя?')">
+              <button type="submit" class="btn-submit-modal">Разблокировать</button>
+            </form>
+          </div>
+          <div class="application-section" th:if="${currentUser != null and u.userId == currentUser.userId}">
+            <p class="application-text" style="color:#757575;">Это ваш аккаунт.</p>
+          </div>
+        </article>
+      </div>
+
     </div>
   </main>
   <div th:replace="~{fragments/layout :: createClubModal}"></div>

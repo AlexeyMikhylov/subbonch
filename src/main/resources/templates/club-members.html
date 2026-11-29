@@ -37,7 +37,13 @@
         <ul class="members-list" th:if="${membersPage != null and membersPage.content != null and !membersPage.content.isEmpty()}">
           <li class="member-row" th:each="member : ${membersPage.content}">
             <div class="member-info">
-              <div class="club-avatar-placeholder"
+              <img th:if="${member.profilePictureUrl != null and !member.profilePictureUrl.isEmpty()}"
+                   th:src="${member.profilePictureUrl}"
+                   alt=""
+                   class="club-avatar-placeholder"
+                   style="object-fit: cover;">
+              <div th:unless="${member.profilePictureUrl != null and !member.profilePictureUrl.isEmpty()}"
+                   class="club-avatar-placeholder"
                    th:text="${member.firstName != null and !member.firstName.isEmpty() ? #strings.toUpperCase(#strings.substring(member.firstName, 0, 1)) : '?'}">А</div>
               <div class="member-details">
                 <div class="member-name-row">

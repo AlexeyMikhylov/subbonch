@@ -112,11 +112,12 @@
     **post** — один пост для страницы поста (`PostListItemResponse`).
     **clubsPage** — страница каталога клубов (`PageResponse<ClubListItemResponse>`: `content`, `page`, `size`, `totalElements`, `totalPages`).
     **clubPage** — данные страницы клуба (`ClubPageResponse`).
-    **membersPage** — страница участников клуба (`PageResponse<ClubMemberListItemResponse>`).
+    **membersPage** — страница участников клуба (`PageResponse<ClubMemberListItemResponse>`: `userId`, `firstName`, `lastName`, `email`, `profilePictureUrl`, `userRole`, `joinedAt`).
     **clubForm** — форма редактирования клуба (`ClubEditRequest`: `club`, `about`, `pictureUrl`).
     **profile** — профиль пользователя (`ProfileResponse`).
     **profileForm** — форма редактирования профиля (`ProfileEditRequest`).
     **applications** — заявки на создание клубов (админ-панель).
+    **users** — список пользователей для админ-панели (блокировка/разблокировка).
     **applicationForm**, **applicationSuccess**, **applicationError** — форма/флеш-сообщения заявки на создание клуба.
     **successMessage / errorMessage** — стандартные flash-сообщения после действий.
     **returnUrl** — опциональный безопасный локальный путь для возврата после действия (комментарий, голосование, вступление/выход).
@@ -153,5 +154,7 @@
     POST /profile/edit                      redirect:/profile           Редактирование профиля. Поля: firstName, lastName, about, profilePictureUrl.
     POST /applications/create               redirect:/profile           Отправка заявки на клуб. Поля: clubName, appDescription, reason.
 
-    GET /admin                              admin.html                  Панель глобального админа (список заявок applications со статусом PENDING).
+    GET /admin                              admin.html                  Панель глобального админа: заявки на клубы (PENDING) и список пользователей.
     POST /admin/applications/{id}/approve   redirect:/admin             Одобрение заявки и автоматическое создание клуба.
+    POST /admin/users/{id}/block            redirect:/admin             Блокировка пользователя (только `isAppAdmin`). Поле: `blockReason` (обязательно). Нельзя заблокировать себя; активные сессии пользователя завершаются.
+    POST /admin/users/{id}/unblock          redirect:/admin             Разблокировка пользователя (только `isAppAdmin`).
