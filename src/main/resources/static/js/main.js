@@ -290,7 +290,6 @@ function smartBack(event, fallbackUrl) {
       }
     } catch (_) {}
   }
-  // fallback: let the href navigate
 }
 
 function copyPostLink(path, btn) {
