@@ -237,6 +237,32 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 // Копирование ссылки на пост по кнопке "Поделиться"
+function smartBack(event, fallbackUrl) {
+  const backTarget = sessionStorage.getItem('backTargetUrl');
+  if (backTarget) {
+    try {
+      const target = new URL(backTarget, window.location.origin);
+      if (target.origin === window.location.origin
+          && !['/login', '/register'].includes(target.pathname)
+          && target.pathname + target.search !== window.location.pathname + window.location.search) {
+        event.preventDefault();
+        window.location.href = target.pathname + target.search + target.hash;
+        return;
+      }
+    } catch (_) {}
+  }
+  if (document.referrer) {
+    try {
+      const ref = new URL(document.referrer);
+      if (ref.origin === window.location.origin && !['/login', '/register'].includes(ref.pathname)) {
+        event.preventDefault();
+        history.back();
+        return;
+      }
+    } catch (_) {}
+  }
+}
+
 function copyPostLink(path, btn) {
   const fullUrl = window.location.origin + path;
   if (navigator.clipboard) {
