@@ -350,3 +350,5 @@ function removePollOption(btn) {
   if (!list || list.children.length <= 2) return;
   btn.parentElement.remove();
 }
+
+//
