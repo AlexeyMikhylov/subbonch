@@ -39,6 +39,9 @@
         <div class="alert-banner error" th:if="${param.error != null and loginError == null and blockReason == null}">
           Неверный email или пароль.
         </div>
+        <div class="alert-banner error" th:if="${param.expired != null and blockReason == null and loginError == null and param.error == null}">
+          Сессия истекла. Войдите снова.
+        </div>
         <div class="alert-banner error" th:if="${blockReason != null}">
           Ваш аккаунт заблокирован. Причина: <span th:text="${blockReason}">нарушение правил сообщества</span>.
         </div>

@@ -8,6 +8,7 @@ public record ClubMemberListItemResponse(
         String firstName,
         String lastName,
         String email,
+        String profilePictureUrl,
         ClubRole userRole,
         LocalDateTime joinedAt
 ) {
